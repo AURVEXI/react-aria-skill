@@ -54,6 +54,7 @@ import {Tab, Tabs} from 'hooks-starter/Tabs';
 | `onSelectionChange` | `((key: Key) => void) | undefined` | — | Handler that is called when the selection changes. |
 | `orientation` | `Orientation | undefined` | 'horizontal' | The orientation of the tabs. |
 | `selectedKey` | `Key | undefined` | — | The currently selected key in the collection (controlled). |
+| `shouldFocusWrap` | `boolean | undefined` | true | Whether focus should wrap around when the end/start is reached. |
 
 ### TabListAria
 

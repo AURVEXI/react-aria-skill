@@ -54,6 +54,113 @@ function Example() {
 }
 ```
 
+## Restoring focus
+
+By default, setting `restoreFocus` restores focus to the element that was focused when the `FocusScope` mounted.
+You can also pass a `ref` to restore focus to a specific element instead, or pass a function to determine
+where focus should go when the scope unmounts.
+
+### Restoring focus to a ref
+
+Pass a React `ref` to `restoreFocus` to move focus to a specific element when the `FocusScope` unmounts.
+If the ref is empty or its element is no longer in the DOM, focus falls back to the default target.
+
+```tsx
+'use client';
+import React, {useRef, useState} from 'react';
+import {FocusScope} from '@react-aria/focus';
+
+function Example() {
+  let [isOpen, setOpen] = useState(false);
+  let inputRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <div style={{display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'start'}}>
+      <label>
+        Search <input ref={inputRef} />
+      </label>
+      <button onClick={() => setOpen(true)}>Open filters</button>
+      {isOpen && (
+        /*- begin highlight -*/
+        <FocusScope contain autoFocus restoreFocus={inputRef}>
+        {/*- end highlight -*/}
+          <div style={{display: 'flex', gap: 8, alignItems: 'center'}}>
+            <label>
+              <input type="checkbox" /> In stock
+            </label>
+            <button onClick={() => setOpen(false)}>Apply</button>
+          </div>
+        </FocusScope>
+      )}
+    </div>
+  );
+}
+```
+
+### Dynamic focus restoration
+
+Pass a function to `restoreFocus` to choose the target dynamically when the `FocusScope` unmounts.
+The function receives an object with:
+
+- `defaultTarget` — the element `FocusScope` is about to restore focus to, or `null` if it is no longer in the DOM.
+- `modality` — the current interaction modality (`'keyboard'`, `'pointer'`, `'virtual'`, or `null`).
+
+The function can return a focusable element to focus, `true` or `null` to use the default target,
+or `false` to skip restoring focus.
+
+In this example, canceling the confirmation restores focus back to the item's "Delete" button (`defaultTarget`).
+Confirming removes that button from the DOM, so `defaultTarget` is `null` and focus falls back to the "Reset items" button.
+
+```tsx
+'use client';
+import React, {useRef, useState} from 'react';
+import {FocusScope} from '@react-aria/focus';
+
+function Example() {
+  let [items, setItems] = useState(['Draft.txt', 'Notes.txt', 'Report.txt']);
+  let [pendingDelete, setPendingDelete] = useState<string | null>(null);
+  let fallbackRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <div style={{display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'start'}}>
+      <button
+        ref={fallbackRef}
+        onClick={() => setItems(['Draft.txt', 'Notes.txt', 'Report.txt'])}>
+        Reset items
+      </button>
+      <ul style={{margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 4}}>
+        {items.map(item => (
+          <li key={item} style={{display: 'flex', gap: 8, alignItems: 'center'}}>
+            <span>{item}</span>
+            <button onClick={() => setPendingDelete(item)}>Delete</button>
+          </li>
+        ))}
+      </ul>
+      {pendingDelete && (
+        <FocusScope
+          contain
+          autoFocus
+          /*- begin highlight -*/
+          restoreFocus={({defaultTarget}) => defaultTarget ?? fallbackRef.current}>
+          {/*- end highlight -*/}
+          <div style={{display: 'flex', gap: 8, alignItems: 'center', border: '1px solid gray', padding: 8}}>
+            <span>Delete {pendingDelete}?</span>
+            <button onClick={() => setPendingDelete(null)}>Cancel</button>
+            <button
+              onClick={() => {
+                setItems(items => items.filter(i => i !== pendingDelete));
+                setPendingDelete(null);
+              }}>
+              Confirm
+            </button>
+          </div>
+        </FocusScope>
+      )}
+    </div>
+  );
+}
+```
+
 ## useFocusManager Example
 
 This example shows how to use `useFocusManager` to programmatically move focus within a
@@ -113,7 +220,7 @@ function ToolbarButton(props) {
 | `autoFocus` | `boolean | undefined` | — | Whether to auto focus the first focusable element in the focus scope on mount. |
 | `children` | `React.ReactNode` | — | The contents of the focus scope. |
 | `contain` | `boolean | undefined` | — | Whether to contain focus inside the scope, so users cannot move focus outside, for example in a modal dialog. |
-| `restoreFocus` | `boolean | undefined` | — | Whether to restore focus back to the element that was focused when the focus scope mounted, after the focus scope unmounts. |
+| `restoreFocus` | `boolean | ((details: { modality: Modality | null; defaultTarget: FocusableElement | null; }) => boolean | FocusableElement | null) | RefObject<FocusableElement | null> | undefined` | — | Whether to restore focus back to the element that was focused when the focus scope mounted, after the focus scope unmounts. Pass a ref to restore focus to that element instead. Pass a function to choose at restore time: it receives the current interaction modality and the default target (the element that this FocusScope is about to return focus to, or `null` if there is none), and returns either an element, or a boolean, which is the same as passing `true` or `false` directly to `restoreFocus`. |
 
 ### FocusManager Interface
 

@@ -99,6 +99,37 @@ function DraggableCOMPONENT() {
 }
 ```
 
+## Drag handle
+
+By default, mouse and touch users can start a drag from anywhere within an item. When items contain interactive elements such as text fields, set `pointerDragSource` to `"handle"` to restrict mouse and touch dragging to the drag handle, rendered with `<Button slot="drag">`. This leaves text selection and other pointer interactions within the rest of the item untouched. Keyboard and screen reader drag and drop via the drag button is unaffected. This option is supported by GridList, Tree, and Table.
+
+## GridList example
+
+```tsx
+import {useDragAndDrop} from 'react-aria-components/useDragAndDrop';
+import {PokemonCOMPONENT, Pokemon} from './PokemonCOMPONENT';
+import {DroppableCOMPONENT} from './DroppableCOMPONENT';
+
+function DraggableCOMPONENT() {
+  let {dragAndDropHooks} = useDragAndDrop({
+    getItems(keys, items: Pokemon[]) {
+      return items.map(item => ({
+        'text/plain': item.name,
+        'pokemon': JSON.stringify(item)
+      }));
+    },
+    pointerDragSource: 'handle'
+  });
+
+  return <PokemonCOMPONENT dragAndDropHooks={dragAndDropHooks} />;
+}
+
+<div style={{display: 'flex', gap: 12, flexWrap: 'wrap', width: '100%', justifyContent: 'center'}}>
+  <DraggableCOMPONENT />
+  <DroppableCOMPONENT />
+</div>
+```
+
 ## Drop items
 
 Users can drop one or more **drop items**, each of which contains data to be transferred from the drag source to drop target. There are three kinds of drag items:
@@ -854,6 +885,7 @@ collection component.
 | `onMove` | `((e: DroppableCollectionReorderEvent) => void) | undefined` | — | Handler that is called when items are moved within the source collection. This handler allows dropping both on or between items, and items may be moved to a different parent item within a tree. |
 | `onReorder` | `((e: DroppableCollectionReorderEvent) => void) | undefined` | — | Handler that is called when items are reordered within the collection. This handler only allows dropping between items, not on items. It does not allow moving items to a different parent item within a tree. |
 | `onRootDrop` | `((e: DroppableCollectionRootDropEvent) => void) | undefined` | — | Handler that is called when external items are dropped on the droppable collection's root. |
+| `pointerDragSource` | `"handle" | "item" | undefined` | 'item' | Controls where mouse and touch dragging can start. `'item'` allows dragging from anywhere on an item. `'handle'` restricts dragging to the drag handle, enabling interactive content such as text fields within draggable items. Keyboard and screen reader dragging are unaffected. |
 | `renderDragPreview` | `((items: DragItem[]) => JSX.Element | { element: JSX.Element; x: number; y: number; }) | undefined` | — | A function that renders a drag preview, which is shown under the user's cursor while dragging. By default, a copy of the dragged element is rendered. |
 | `renderDropIndicator` | `((target: DropTarget) => JSX.Element) | undefined` | — | A function that renders a drop indicator element between two items in a collection. This should render a `<DropIndicator>` element. If this function is not provided, a default DropIndicator is provided. |
 | `shouldAcceptItemDrop` | `((target: ItemDropTarget, types: DragTypes) => boolean) | undefined` | — | A function returning whether a given target in the droppable collection is a valid "on" drop target for the current drag types. |

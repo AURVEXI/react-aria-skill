@@ -68,13 +68,14 @@
 - [Modal](Modal.md): A modal is an overlay element which blocks interaction with elements outside it.
 - [NavigationTree](NavigationTree.md): A NavigationTree provides users with a way to navigate a nested, hierarchical set of links.
 - [NumberField](NumberField.md): A number field allows a user to enter a number, and increment or decrement the value using
-- [NumberFormatter](internationalized/number/NumberFormatter.md): A wrapper around Intl.NumberFormat providing additional options, polyfills, and caching for
+- [NumberFormatter](internationalized/number/NumberFormatter.md): A wrapper around Intl.NumberFormat providing additional options and caching for
 - [NumberParser](internationalized/number/NumberParser.md): A NumberParser can be used to perform locale-aware parsing of numbers from Unicode strings,
 - [Photo Library](examples/photos.md): A photo library app with virtualized scrolling, view transitions, adjustable waterfall layout, folder tree, search, multi-selection, and accessible drag and drop.
 - [Popover](Popover.md): A popover is an overlay element positioned relative to a trigger.
 - [PortalProvider](PortalProvider.md): Sets the portal container for all overlay elements rendered by its children.
 - [PreviewTrigger](PreviewTrigger.md): A PreviewTrigger displays a non-modal popover on hover, focus, or long press. Unlike a tooltip,
 - [ProgressBar](ProgressBar.md): Progress bars show either determinate or indeterminate progress of an operation
+- [ProgressList](ProgressList.md): A ProgressList displays the steps of a multi-step process and indicates which of the steps the
 - [Quality](quality.md): React Aria is built around three core principles: **Accessibility**, **Internationalization**, and **Interactions**. Learn how to apply these tools to build high quality UIs that work for everyone, everywhere, and on every device.
 - [RadioGroup](RadioGroup.md): A radio group allows a user to select a single item from a list of mutually exclusive options.
 - [RangeCalendar](RangeCalendar.md): RangeCalendars display a grid of days in one or more months and allow users to select a
@@ -205,6 +206,7 @@
 - [v1.20.0](releases/v1-20-0.md): This release includes many new components and features!
 - [v1.21.0](releases/v1-21-0.md): We're excited to welcome a brand new component to the family! The new [NavigationTree](../NavigationTree.md) component displays a hierarchical set of links, perfect for building sidebars and complex app navigation. It comes fully loaded with keyboard navigation, and support for nested routes.
 - [v1.22.0](releases/v1-22-0.md): This release introduces [Sheet](../Sheet.md), a swipeable overlay that slides in from the edge of the viewport, built on native browser scroll gestures. This component is perfect for implementing touch-friendly trays such as mobile sheets, navigation drawers, and notification banners.
+- [v1.23.0](releases/v1-23-0.md): This release adds two new components to the library for multi-step processes: [ProgressList](../ProgressList.md) and [Wizard](../Wizard.md)!
 - [v1.3.0](releases/v1-3-0.md): For this summer release, we have been busy working on improving virtualization in many of our Spectrum components including TableView, ListView, and ListBox. We have significantly reduced the complexity of our implementation, resulting in smaller bundle size, better performance, and improved stability. In our testing, this resulted in 14x faster per-frame render times on large tables due to better reuse of DOM nodes as you scroll. We are also working on bringing virtualization support to React Aria Components, which is available as an unstable API in this version.
 - [v1.4.0](releases/v1-4-0.md): Happy fall! 🍁 We're excited to announce that our color picker components are now generally available! This includes [ColorPicker](../ColorPicker.md), [ColorArea](../ColorArea.md), [ColorField](../ColorField.md), [ColorSlider](../ColorSlider.md), [ColorSwatch](../ColorSwatch.md), [ColorSwatchPicker](../ColorSwatchPicker.md), and [ColorWheel](../ColorWheel.md). These enable you to build fully customizable color pickers, including accessible color descriptions for screen reader support.
 - [v1.5.0](releases/v1-5-0.md): We're excited to announce that our Disclosure components are now generally available! This includes [Disclosure](../Disclosure.md) and [DisclosureGroup](../DisclosureGroup.md) in React Aria. These components now also use the `hidden="until-found"` API currently supported in Chrome to enable searching collapsed content with ctrl + F.
@@ -214,5 +216,6 @@
 - [v1.9.0](releases/v1-9-0.md): This release includes a range of enhancements and fixes such as improved keyboard accessibility in TagGroup and increased stability for dynamic table updates. It also brings support for React 19's ref cleanup behavior, performance improvements for collection updates in React transitions and pressable elements, and TypeScript updates including backwards compatibility with older TypeScript and `@types/react` versions.
 - [Virtualizer](Virtualizer.md): A Virtualizer renders a scrollable collection of data using customizable layouts.
 - [VisuallyHidden](VisuallyHidden.md): VisuallyHidden hides its children visually, while keeping content visible
+- [Wizard](Wizard.md): A Wizard guides users through a multi-step process one step at a time, and allows them to
 - [Working with AI](ai.md): Learn how to use the React Aria MCP Server, Agent Skills, and more to help you build with AI.
 - [ZonedDateTime](internationalized/date/ZonedDateTime.md): A ZonedDateTime represents a date and time in a specific time zone and calendar system.

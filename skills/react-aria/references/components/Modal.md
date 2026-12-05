@@ -267,6 +267,41 @@ const CustomTrigger = React.forwardRef((props, ref) => (
 ));
 ```
 
+## Restoring focus
+
+By default, a modal restores focus to the trigger element when it closes. Use the `restoreFocus` prop to restore focus to a specific `ref` instead, or pass a function to choose a target dynamically. See [FocusScope](../interactions/FocusScope.md#restoring-focus) for more details.
+
+```tsx
+import {useRef} from 'react';
+import {DialogTrigger} from 'react-aria-components/Modal';
+import {Modal} from 'vanilla-starter/Modal';
+import {Dialog, Heading} from 'vanilla-starter/Dialog';
+import {TextField} from 'vanilla-starter/TextField';
+import {Button} from 'vanilla-starter/Button';
+
+function Example() {
+  let inputRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <div style={{display: 'flex', gap: 8, alignItems: 'end'}}>
+      <TextField label="Name" placeholder="Enter your name" inputRef={inputRef} />
+      <DialogTrigger>
+        <Button>Help</Button>
+        {/*- begin highlight -*/}
+        <Modal isDismissable restoreFocus={inputRef}>
+        {/*- end highlight -*/}
+          <Dialog>
+            <Heading slot="title">Help</Heading>
+            <p>Closing this dialog will restore focus to the Name field.</p>
+            <Button slot="close">Close</Button>
+          </Dialog>
+        </Modal>
+      </DialogTrigger>
+    </div>
+  );
+}
+```
+
 ## API
 
 ```tsx
@@ -379,6 +414,7 @@ const CustomTrigger = React.forwardRef((props, ref) => (
 | `onWheel` | `React.WheelEventHandler<HTMLDivElement> | undefined` | — |  |
 | `onWheelCapture` | `React.WheelEventHandler<HTMLDivElement> | undefined` | — |  |
 | `render` | `DOMRenderFunction<"div", ModalRenderProps> | undefined` | — | Overrides the default DOM element with a custom render function. This allows rendering existing components with built-in styles and behaviors such as router links, animation libraries, and pre-styled components. Requirements: - You must render the expected element type (e.g. if `<button>` is expected, you cannot render an   `<a>`). - Only a single root DOM element can be rendered (no fragments). - You must pass through props and ref to the underlying DOM element, merging with your own prop   as appropriate. |
+| `restoreFocus` | `((details: { modality: Modality | null; defaultTarget: FocusableElement | null; }) => FocusableElement | null) | RefObject<FocusableElement | null> | undefined` | — | Where focus goes when the modal closes. By default, focus returns to the element that was focused when the modal opened. Pass a ref or a function to choose another element, for example when that element was removed while the modal was open. A function receives the current interaction modality and the element focus is about to return to by default, or `null` if there is none. |
 | `shouldCloseOnInteractOutside` | `((element: Element) => boolean) | undefined` | — | When user interacts with the argument element outside of the overlay ref, return true if onClose should be called.  This gives you a chance to filter out interaction with elements that should not dismiss the overlay. By default, onClose will always be called on interaction outside the overlay ref. |
 | `slot` | `string | null | undefined` | — | A slot name for the component. Slots allow the component to receive props from a parent component. An explicit `null` value indicates that the local props completely override all props received from a parent. |
 | `style` | `StyleOrFunction<ModalRenderProps> | undefined` | — | The inline [style](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/style) for the element. A function may be provided to compute the style based on component state. |

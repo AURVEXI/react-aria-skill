@@ -70,6 +70,7 @@ export function Slider<T extends number | number[]>({
 ```css
 @import './theme.css';
 @import './utilities.css';
+@import './TextField.css';
 
 .react-aria-Slider {
   display: grid;
@@ -81,6 +82,18 @@ export function Slider<T extends number | number[]>({
   font: var(--font-size) system-ui;
   color: var(--text-color);
 
+  &:has(.react-aria-NumberField) {
+    grid-template-areas:
+      'label label'
+      'track input';
+    column-gap: var(--spacing-5);
+    align-items: center;
+
+    .react-aria-Label {
+      margin-bottom: var(--spacing-1);
+    }
+  }
+
   .react-aria-Label {
     grid-area: label;
   }
@@ -88,6 +101,49 @@ export function Slider<T extends number | number[]>({
   .react-aria-SliderOutput {
     grid-area: output;
     font-size: var(--font-size);
+  }
+
+  > .react-aria-NumberField {
+    grid-area: input;
+
+    .react-aria-Input {
+      width: calc(4.5ch + var(--spacing-5));
+      min-height: var(--spacing-7);
+      padding: 0 var(--spacing-2);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+
+      &[data-focused] {
+        outline: 2px solid var(--focus-ring-color);
+        outline-offset: -1px;
+      }
+    }
+  }
+
+  > .react-aria-Group {
+    grid-area: input;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    border-radius: var(--radius);
+    padding: 0 var(--spacing-2);
+    min-height: var(--spacing-7);
+
+    &[data-focus-within] {
+      outline: 2px solid var(--focus-ring-color);
+      outline-offset: -1px;
+    }
+
+    .react-aria-Input {
+      width: 3ch;
+      min-height: 0;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
   }
 
   .react-aria-SliderTrack {
@@ -388,6 +444,65 @@ import {VanillaSlider} from '@react-spectrum/s2';
 <VanillaSlider />
 ```
 
+### Editable
+
+Place a [NumberField](./NumberField.md) with `slot="0"` inside `<Slider>` to allow users to type an exact numeric value alongside dragging the thumb.
+
+```tsx
+import {Input, NumberField, Slider, SliderFill, SliderThumb, SliderTrack} from 'react-aria-components';
+import {Label} from 'vanilla-starter/Form';
+import 'vanilla-starter/Slider.css';
+
+<Slider
+  defaultValue={0.5}
+  maxValue={1}
+  step={0.01}
+  formatOptions={{style: 'percent'}}>
+  <Label>Opacity</Label>
+  <SliderTrack>
+    <div className="track inset">
+      <SliderFill />
+    </div>
+    <SliderThumb className="react-aria-SliderThumb indicator" />
+  </SliderTrack>
+  {/*- begin highlight -*/}
+  <NumberField slot="0">
+    <Input className="react-aria-Input inset" />
+  </NumberField>
+  {/*- end highlight -*/}
+</Slider>
+```
+
+For multi-thumb sliders, wrap slotted `<NumberField>`s (`slot="0"`, `slot="1"`, …) inside a `<Group>` to present them as a single range field. Pressing <Keyboard>ArrowRight</Keyboard> or <Keyboard>ArrowLeft</Keyboard> at an input boundary moves focus across thumbs.
+
+```tsx
+import {Group, Input, NumberField, Slider, SliderFill, SliderThumb, SliderTrack} from 'react-aria-components';
+import {Label} from 'vanilla-starter/Form';
+import 'vanilla-starter/Slider.css';
+
+<Slider defaultValue={[25, 75]}>
+  <Label>Range</Label>
+  <SliderTrack>
+    <div className="track inset">
+      <SliderFill />
+    </div>
+    <SliderThumb index={0} aria-label="Minimum" className="react-aria-SliderThumb indicator" />
+    <SliderThumb index={1} aria-label="Maximum" className="react-aria-SliderThumb indicator" />
+  </SliderTrack>
+  {/*- begin highlight -*/}
+  <Group className="react-aria-Group inset">
+    <NumberField slot="0" aria-label="Minimum">
+      <Input />
+    </NumberField>
+    <span aria-hidden="true">–</span>
+    <NumberField slot="1" aria-label="Maximum">
+      <Input />
+    </NumberField>
+  </Group>
+  {/*- end highlight -*/}
+</Slider>
+```
+
 ## Examples
 
 <ExampleList
@@ -408,6 +523,7 @@ import {VanillaSlider} from '@react-spectrum/s2';
       <Label />
     </SliderThumb>
   </SliderTrack>
+  <NumberField slot="0" />
 </Slider>
 ```
 

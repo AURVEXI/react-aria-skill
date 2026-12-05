@@ -307,6 +307,40 @@ function Example() {
 }
 ```
 
+## Restoring focus
+
+By default, a popover restores focus to the trigger element when it closes. Use the `restoreFocus` prop to restore focus to a specific `ref` instead, or pass a function to choose a target dynamically. See [FocusScope](../interactions/FocusScope.md#restoring-focus) for more details.
+
+```tsx
+import {useRef} from 'react';
+import {DialogTrigger} from 'react-aria-components/Popover';
+import {Popover} from 'vanilla-starter/Popover';
+import {TextField} from 'vanilla-starter/TextField';
+import {Button} from 'vanilla-starter/Button';
+import {Switch} from 'vanilla-starter/Switch';
+
+function Example() {
+  let inputRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <div style={{display: 'flex', gap: 8, alignItems: 'end'}}>
+      <TextField label="Search" placeholder="Search products" inputRef={inputRef} />
+      <DialogTrigger>
+        <Button>Filters</Button>
+        {/*- begin highlight -*/}
+        <Popover restoreFocus={inputRef} style={{padding: 16}}>
+        {/*- end highlight -*/}
+          <div style={{display: 'flex', flexDirection: 'column', gap: 12}}>
+            <Switch defaultSelected>In stock</Switch>
+            <Switch>On sale</Switch>
+          </div>
+        </Popover>
+      </DialogTrigger>
+    </div>
+  );
+}
+```
+
 ## Examples
 
 <ExampleList
@@ -351,7 +385,7 @@ function Example() {
 | `crossOffset` | `number | undefined` | 0 | The additional offset applied along the cross axis between the element and its anchor element. |
 | `defaultOpen` | `boolean | undefined` | — | Whether the overlay is open by default (uncontrolled). |
 | `dir` | `string | undefined` | — |  |
-| `getTargetRect` | `((target: Element) => DOMRect | undefined) | null | undefined` | target.getBoundingClientRect() | Overrides the target element's bounding rectangle. Useful for positioning relative to a specific point such as the mouse cursor (e.g. context menus) or text selection. |
+| `getTargetRect` | `((target: Element) => DOMRectReadOnly | undefined) | null | undefined` | target.getBoundingClientRect() | Overrides the target element's bounding rectangle. Useful for positioning relative to a specific point such as the mouse cursor (e.g. context menus) or text selection. |
 | `hidden` | `boolean | undefined` | — |  |
 | `inert` | `boolean | undefined` | — |  |
 | `isEntering` | `boolean | undefined` | — | Whether the popover is currently performing an entry animation. |
@@ -432,6 +466,7 @@ function Example() {
 | `onWheelCapture` | `React.WheelEventHandler<HTMLDivElement> | undefined` | — |  |
 | `placement` | `Placement | undefined` | 'bottom' | The placement of the element with respect to its anchor element. |
 | `render` | `DOMRenderFunction<"div", PopoverRenderProps> | undefined` | — | Overrides the default DOM element with a custom render function. This allows rendering existing components with built-in styles and behaviors such as router links, animation libraries, and pre-styled components. Requirements: - You must render the expected element type (e.g. if `<button>` is expected, you cannot render an   `<a>`). - Only a single root DOM element can be rendered (no fragments). - You must pass through props and ref to the underlying DOM element, merging with your own prop   as appropriate. |
+| `restoreFocus` | `((details: { modality: Modality | null; defaultTarget: FocusableElement | null; }) => FocusableElement | null) | RefObject<FocusableElement | null> | undefined` | — | Where focus goes when the popover closes. By default, focus returns to the element that was focused when the popover opened. Pass a ref or a function to choose another element, for example when that element was removed while the popover was open. A function receives the current interaction modality and the element focus is about to return to by default, or `null` if there is none. |
 | `scrollRef` | `RefObject<Element | null> | undefined` | overlayRef | A ref for the scrollable region within the overlay. |
 | `shouldCloseOnInteractOutside` | `((element: Element) => boolean) | undefined` | — | When user interacts with the argument element outside of the popover ref, return true if onClose should be called. This gives you a chance to filter out interaction with elements that should not dismiss the popover. By default, onClose will always be called on interaction outside the popover ref. |
 | `shouldFlip` | `boolean | undefined` | true | Whether the element should flip its orientation (e.g. top to bottom or left to right) when there is insufficient room for it to render completely. |

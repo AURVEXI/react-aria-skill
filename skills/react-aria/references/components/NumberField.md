@@ -109,8 +109,11 @@ export function NumberField({label, description, errorMessage, ...props}: Number
     outline: none;
     width: 5.25rem;
     flex: 1;
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
+
+    &:not(:only-child) {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
 
     &[data-invalid] {
       border-color: var(--border-color);
