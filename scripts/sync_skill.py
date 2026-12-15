@@ -41,14 +41,20 @@ class AdobeRedirects(HTTPRedirectHandler):
         return super().redirect_request(request, fp, code, msg, headers, newurl)
 
 
-def download(url: str, limit: int) -> bytes:
+def download_with_headers(url: str, limit: int) -> tuple[bytes, dict[str, str]]:
     approved_url(url)
     request = Request(url, headers={"User-Agent": "react-aria-skill-mirror/1.0"})
     with build_opener(AdobeRedirects()).open(request, timeout=60) as response:
         approved_url(response.geturl())
         data = response.read(limit + 1)
+        headers = {k.lower(): v for k, v in response.headers.items()}
     if len(data) > limit:
         raise ValueError("Download exceeds size limit")
+    return data, headers
+
+
+def download(url: str, limit: int) -> bytes:
+    data, _ = download_with_headers(url, limit)
     return data
 
 
@@ -63,9 +69,20 @@ def select_artifact(index: dict) -> tuple[str, str]:
     return approved_url(urljoin(INDEX_URL, entry["url"])), digest
 
 
-def verified_files(archive: bytes, digest: str) -> dict[str, bytes]:
-    if "sha256:" + hashlib.sha256(archive).hexdigest() != digest:
-        raise ValueError("Archive SHA-256 digest mismatch")
+def verified_files(
+    archive: bytes,
+    digest: str,
+    response_headers: dict[str, str] | None = None,
+) -> dict[str, bytes]:
+    actual = "sha256:" + hashlib.sha256(archive).hexdigest()
+    if actual != digest:
+        details = [f"expected {digest}", f"got {actual}"]
+        if response_headers:
+            for key in ("last-modified", "age", "x-cache", "etag", "cache-control"):
+                value = response_headers.get(key)
+                if value:
+                    details.append(f"{key}={value}")
+        raise ValueError(f"Archive SHA-256 digest mismatch ({'; '.join(details)})")
     files: dict[str, bytes] = {}
     total_size = 0
     members_seen = 0
@@ -164,10 +181,53 @@ def install(root: Path, files: dict[str, bytes], archive_url: str, digest: str) 
     return True
 
 
+def is_current(root: Path, archive_url: str, digest: str) -> bool:
+    """Return True when upstream.json and skills/react-aria already match the advertised digest."""
+    manifest_path = root / "upstream.json"
+    destination = root / "skills" / "react-aria"
+    if (
+        manifest_path.is_symlink()
+        or not manifest_path.is_file()
+        or (root / "skills").is_symlink()
+        or destination.is_symlink()
+        or not destination.is_dir()
+    ):
+        return False
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    if not isinstance(manifest, dict):
+        return False
+    expected_files = manifest.get("files")
+    if (
+        manifest.get("skill") != "react-aria"
+        or manifest.get("index_url") != INDEX_URL
+        or manifest.get("archive_url") != archive_url
+        or manifest.get("archive_digest") != digest
+        or not isinstance(expected_files, dict)
+        or not expected_files
+    ):
+        return False
+    actual_files: dict[str, str] = {}
+    for entry in destination.rglob("*"):
+        if entry.is_symlink():
+            return False
+        if entry.is_file():
+            rel = entry.relative_to(destination).as_posix()
+            actual_files[rel] = hashlib.sha256(entry.read_bytes()).hexdigest()
+    return actual_files == expected_files
+
+
 def main() -> None:
     index = json.loads(download(INDEX_URL, 1024 * 1024))
     archive_url, digest = select_artifact(index)
-    files = verified_files(download(archive_url, MAX_ARCHIVE_BYTES), digest)
+    if is_current(ROOT, archive_url, digest):
+        manifest = json.loads((ROOT / "upstream.json").read_text(encoding="utf-8"))
+        print(f"Already current (digest unchanged): {len(manifest['files'])} files; {digest}")
+        return
+    archive_bytes, archive_headers = download_with_headers(archive_url, MAX_ARCHIVE_BYTES)
+    files = verified_files(archive_bytes, digest, archive_headers)
     changed = install(ROOT, files, archive_url, digest)
     print(f"{'Updated' if changed else 'Already current'}: {len(files)} files; {digest}")
 

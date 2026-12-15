@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gate daily GitHub triggers to alternate dates at fixed 05:00 UTC."""
+"""Gate daily GitHub triggers to alternate dates at fixed 05:23 UTC."""
 
 from datetime import date, datetime, timezone
 import os

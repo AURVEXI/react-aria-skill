@@ -27,10 +27,10 @@ npx skills add https://github.com/AURVEXI/react-aria-skill --skill react-aria
 
 ## How synchronization works
 
-- The Adobe sync is scheduled **every 48 hours at 06:00 CET (05:00 UTC)**. CET means fixed UTC+1, so this is 07:00 in Central European summer time. GitHub may delay or skip scheduled runs; the time is a target, not an exact execution guarantee.
+- The Adobe sync is scheduled **every 48 hours at 06:23 CET (05:23 UTC)**. CET means fixed UTC+1, so this is 07:23 in Central European summer time. Using an off-the-hour minute avoids top-of-hour GitHub Actions scheduler congestion; GitHub may still delay or skip scheduled runs.
 - GitHub triggers the workflow daily, but a calendar gate skips the Adobe download and commit steps on alternate days. The cadence is anchored to October 28, 2026, and remains every second day across month and year boundaries. A `*/2` day-of-month cron would not reliably preserve a 48-hour cadence.
 - To check immediately, open **Actions → Sync Adobe React Aria skill → Run workflow** on the default branch. Manual runs bypass the calendar gate without changing the scheduled cadence.
-- The updater downloads Adobe's discovery index and the archive it advertises, verifies the advertised SHA-256 digest, and validates every archive entry before replacing the skill directory.
+- The updater downloads Adobe's discovery index first; when `upstream.json` and the local `skills/react-aria/` files already match the advertised archive URL and SHA-256 digest, it exits without re-downloading the archive (avoiding transient CDN cache skew on Adobe's unversioned tarball). Otherwise it downloads the archive, verifies the advertised SHA-256 digest, and validates every archive entry before replacing the skill directory.
 - Archive links, path traversal, duplicate files, unexpected top-level files, oversized downloads, and invalid skill metadata fail closed.
 - The workflow never executes code from the downloaded bundle.
 - Changes are committed directly to the default branch, limited to `skills/react-aria/` and `upstream.json`. No commit is made when these files are unchanged.

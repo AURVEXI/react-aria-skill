@@ -40,9 +40,20 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(sync.verified_files(*archive(VALID.items())), VALID)
 
     def test_checksum_failure(self):
-        data, _ = archive(VALID.items())
-        with self.assertRaisesRegex(ValueError, "digest mismatch"):
-            sync.verified_files(data, "sha256:" + "0" * 64)
+        data, actual = archive(VALID.items())
+        expected = "sha256:" + "0" * 64
+        with self.assertRaises(ValueError) as ctx:
+            sync.verified_files(
+                data,
+                expected,
+                {"last-modified": "Thu, 08 Oct 2026 15:53:26 GMT", "age": "1234", "x-cache": "Hit from cloudfront"},
+            )
+        message = str(ctx.exception)
+        self.assertIn("digest mismatch", message)
+        self.assertIn(f"expected {expected}", message)
+        self.assertIn(f"got {actual}", message)
+        self.assertIn("last-modified=Thu, 08 Oct 2026 15:53:26 GMT", message)
+        self.assertIn("x-cache=Hit from cloudfront", message)
 
     def test_unsafe_paths(self):
         for name in ("../escape", "/absolute", "references/../../escape", "references\\escape"):
@@ -149,6 +160,37 @@ class InstallTests(unittest.TestCase):
             (root / "skills" / "react-aria").symlink_to(root / "outside", target_is_directory=True)
             with self.assertRaisesRegex(ValueError, "symlink"):
                 sync.install(root, VALID, "https://react-aria.adobe.com/skill.tar.gz", "sha256:fixture")
+
+    def test_is_current_matches_verified_mirror_and_detects_drift(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            url = "https://react-aria.adobe.com/.well-known/agent-skills/react-aria.tar.gz"
+            digest = "sha256:" + "a" * 64
+            self.assertFalse(sync.is_current(root, url, digest))
+            sync.install(root, VALID, url, digest)
+            self.assertTrue(sync.is_current(root, url, digest))
+            self.assertFalse(sync.is_current(root, url, "sha256:" + "b" * 64))
+            (root / "skills" / "react-aria" / "SKILL.md").write_text("tampered")
+            self.assertFalse(sync.is_current(root, url, digest))
+            sync.install(root, VALID, url, digest)
+            (root / "skills" / "react-aria" / "extra.md").write_text("unexpected")
+            self.assertFalse(sync.is_current(root, url, digest))
+
+    def test_main_skips_archive_download_when_current(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            url = "https://react-aria.adobe.com/.well-known/agent-skills/react-aria.tar.gz"
+            digest = "sha256:" + "a" * 64
+            sync.install(root, VALID, url, digest)
+            index_bytes = json.dumps({
+                "skills": [{"name": "react-aria", "type": "archive", "url": "react-aria.tar.gz", "digest": digest}]
+            }).encode()
+            with patch.object(sync, "ROOT", root), \
+                 patch.object(sync, "download", return_value=index_bytes) as mock_download, \
+                 patch.object(sync, "download_with_headers") as mock_archive:
+                sync.main()
+            mock_download.assert_called_once_with(sync.INDEX_URL, 1024 * 1024)
+            mock_archive.assert_not_called()
 
 
 if __name__ == "__main__":
